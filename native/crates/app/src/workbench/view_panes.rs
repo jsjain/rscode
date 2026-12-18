@@ -417,10 +417,11 @@ impl Workbench {
         }
         testing.extend(self.contributed_panes("test"));
         self.layout_container(PaneContainer::Contributed(TESTING_CONTAINER), height, testing, cx);
-        // Every contributed container, not only those declared for the side bar: one declared for the panel or the
-        // secondary side bar and moved here (`viewContainerLocations`) draws in the side bar too, and
-        // `layout_container` skips those that are elsewhere now (viewDescriptorService.ts `getViewContainerLocation`).
-        let containers: Vec<_> = self.tree_views.containers.iter().map(|container| (container.id, self.contributed_panes(&container.key))).collect();
+        // The contributed containers in the side bar now, not those declared for it: one declared for the panel or the
+        // secondary side bar and moved here (`viewContainerLocations`) draws in the side bar too
+        // (viewDescriptorService.ts `getViewContainerLocation`).
+        let side_bar = self.tree_views.containers.iter().filter(|container| self.container_location(container.id) == super::layout::Part::SideBar);
+        let containers: Vec<_> = side_bar.map(|container| (container.id, self.contributed_panes(&container.key))).collect();
         for (container, own) in containers {
             self.layout_container(PaneContainer::Contributed(container), height, own, cx);
         }
